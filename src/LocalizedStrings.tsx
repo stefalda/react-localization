@@ -57,6 +57,10 @@ LocalizedStrings.prototype.formatString = function (
     })
     .join('');
 
+  const first = valuesForPlaceholders[0];
+  const namedValues = first !== null && typeof first === 'object'
+    && !Array.isArray(first) && !React.isValidElement(first) ? first : undefined;
+
   let hasObject = false;
   const res = resolved
     .split(placeholderRegex)
@@ -64,18 +68,11 @@ LocalizedStrings.prototype.formatString = function (
     .map((textPart, index) => {
       if (textPart.match(placeholderRegex)) {
         const matchedKey = textPart.slice(1, -1);
-        let valueForPlaceholder = valuesForPlaceholders[matchedKey];
-
-        // If no value found, check if working with an object instead
-        if (valueForPlaceholder == undefined) {
-          const valueFromObjectPlaceholder = valuesForPlaceholders[0]?valuesForPlaceholders[0][matchedKey]:undefined;
-          if (valueFromObjectPlaceholder !== undefined) {
-            valueForPlaceholder = valueFromObjectPlaceholder;
-          } else {
-            // If value still isn't found, then it must have been undefined/null
-            return valueForPlaceholder;
-          }
+        const values = /^\d+$/.test(matchedKey) ? valuesForPlaceholders : namedValues;
+        if (!values || !Object.prototype.hasOwnProperty.call(values, matchedKey)) {
+          return undefined;
         }
+        const valueForPlaceholder = values[matchedKey];
 
         if (React.isValidElement(valueForPlaceholder)) {
           hasObject = true;

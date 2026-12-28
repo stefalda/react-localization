@@ -96,6 +96,22 @@ describe('Main Library Functions', () => {
       .toBe("I'd like some cake and ice-cream, or just cake");
   });
 
+  it('should leave missing or nullish positions empty after a string', () => {
+    expect(strings.formatString('{0} owes {1}', 'Bob')).toBe('Bob owes ');
+    expect(strings.formatString('{0} owes {1}', 'Bob', undefined)).toBe('Bob owes ');
+    expect(strings.formatString('{0} owes {1}', 'Bob', null)).toBe('Bob owes ');
+  });
+
+  it('should resolve names that overlap with array properties from the token object', () => {
+    expect(strings.formatString('{length}: {filter}, {keys}, {values}', {
+      length: 8, filter: 'active', keys: 'id', values: 0
+    })).toBe('8: active, id, 0');
+  });
+
+  it('should leave absent named tokens empty', () => {
+    expect(strings.formatString('[{length}][{filter}][{toString}]', {})).toBe('[][][]');
+  });
+
   // Language switching tests
   it("should switch language to italian", () => {
     strings.setLanguage("it");
